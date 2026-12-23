@@ -16,7 +16,7 @@ export function ExperienceTimeline({
     <div>
       <h2
         id={headingId}
-        className="mb-7 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-3 print:text-[12pt]"
+        className="mb-7 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-3 print:text-[12pt]"
       >
         {heading}
       </h2>
@@ -36,17 +36,17 @@ export function ExperienceTimeline({
               <div className="md:pb-8 md:pr-2 print:pb-0 print:pr-0">
                 <div className="md:sticky md:top-24">
                   {role.dateRange && (
-                    <p className="font-mono text-[12px] font-medium tabular-nums text-accent print:text-[8.25pt] print:text-fg-subtle">
+                    <p className="font-mono text-[0.84rem] font-medium tabular-nums text-accent print:text-[8.25pt] print:text-fg-subtle">
                       {role.dateRange}
                     </p>
                   )}
 
-                  <h3 className="mt-1 text-[17.5px] font-semibold leading-snug tracking-[-0.015em] text-fg print:mt-0.5 print:text-[10.5pt]">
+                  <h3 className="mt-1 text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em] text-fg print:mt-0.5 print:text-[10.5pt]">
                     {role.company}
                   </h3>
 
                   {role.roleTitle && (
-                    <p className="mt-0.5 text-[13.75px] font-medium text-fg-muted print:text-[9.25pt]">
+                    <p className="mt-0.5 text-[0.975rem] font-medium text-fg-muted print:text-[9.25pt]">
                       {role.roleTitle}
                     </p>
                   )}

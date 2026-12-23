@@ -98,7 +98,7 @@ export default function App() {
                       <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                         <h2
                           id={`${section.id}-heading`}
-                          className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
+                          className="mb-6 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
                         >
                           {section.heading}
                         </h2>
@@ -132,7 +132,7 @@ export default function App() {
                           <>
                             <h2
                               id={`${section.id}-heading`}
-                              className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
+                              className="mb-6 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
                             >
                               {section.heading}
                             </h2>
@@ -156,7 +156,7 @@ export default function App() {
                       <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                         <h2
                           id={`${section.id}-heading`}
-                          className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
+                          className="mb-6 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
                         >
                           {section.heading}
                         </h2>
@@ -182,7 +182,7 @@ export default function App() {
                       <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                         <h2
                           id={`${section.id}-heading`}
-                          className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
+                          className="mb-6 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
                         >
                           {section.heading}
                         </h2>
@@ -206,7 +206,7 @@ export default function App() {
                     <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                       <h2
                         id={`${section.id}-heading`}
-                        className="mb-6 text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
+                        className="mb-6 text-[clamp(1.5rem,2.5vw,1.9rem)] font-bold tracking-[-0.025em] text-fg print:mb-2.5 print:text-[12pt]"
                       >
                         {section.heading}
                       </h2>
@@ -219,12 +219,9 @@ export default function App() {
         </article>
 
         <footer className="no-print tone-hero border-t border-border bg-bg text-fg-subtle">
-          <div className="mx-auto flex max-w-[1080px] flex-col gap-1 px-5 pb-20 pt-7 text-[12.5px] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pb-8 sm:pr-44">
+          <div className="mx-auto flex max-w-[1080px] flex-col gap-1 px-5 pb-20 pt-7 text-[0.875rem] sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pb-8 sm:pr-44">
             <p className="text-fg-muted">
               © {new Date().getFullYear()} {siteCopy.footer.copyrightName}
-            </p>
-            <p className="font-mono text-[11.5px] text-fg-subtle">
-              {siteCopy.footer.sourceNote}
             </p>
           </div>
         </footer>

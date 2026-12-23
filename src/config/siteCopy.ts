@@ -9,7 +9,6 @@ export const siteCopy = {
   profilePhotoAlt: 'Portrait of Nicholas Timothy Howe Wen Ann',
   profileInitials: 'NH',
   footer: {
-    sourceNote: 'Curriculum vitae rendered directly from cv_public.md.',
     copyrightName: 'Nicholas Timothy Howe Wen Ann',
   },
   ui: {

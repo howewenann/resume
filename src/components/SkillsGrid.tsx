@@ -31,13 +31,13 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
                   className="h-4 w-4 shrink-0 text-accent print:hidden"
                   aria-hidden="true"
                 />
-                <span className="text-[14.25px] font-semibold leading-snug text-fg print:text-[9.5pt]">
+                <span className="text-[1rem] font-semibold leading-snug text-fg print:text-[9.5pt]">
                   {group.title}
                 </span>
               </dt>
 
               <dd className="min-w-0 md:col-span-8 print:col-span-8">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[14px] leading-[1.6] text-fg-muted print:text-[9pt] print:leading-[1.45]">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.975rem] leading-[1.65] text-fg-muted print:text-[9pt] print:leading-[1.45]">
                   {group.items.map((item, itemIdx) => (
                     <span
                       key={item}

@@ -5,6 +5,7 @@ import type { Components } from 'react-markdown';
 
 interface ResumeMarkdownProps {
   markdown: string;
+  fullWidth?: boolean;
 }
 
 function isStandaloneItalic(children: React.ReactNode): boolean {
@@ -16,26 +17,29 @@ function isStandaloneItalic(children: React.ReactNode): boolean {
   return isValidElement(only) && only.type === 'em';
 }
 
-const markdownComponents: Components = {
-  h3: ({ children }) => (
-    <h3 className="mt-8 border-t border-border/80 pt-7 text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-fg first:mt-0 first:border-t-0 first:pt-0 print:mt-4 print:pt-3 print:text-[10.5pt]">
-      {children}
-    </h3>
-  ),
-  p: ({ children }) => {
-    if (isStandaloneItalic(children)) {
+function buildMarkdownComponents(fullWidth: boolean): Components {
+  return {
+    h3: ({ children }) => (
+      <h3 className="mt-8 border-t border-border/80 pt-7 text-[1.125rem] font-semibold leading-snug tracking-[-0.01em] text-fg first:mt-0 first:border-t-0 first:pt-0 print:mt-4 print:pt-3 print:text-[10.5pt]">
+        {children}
+      </h3>
+    ),
+    p: ({ children }) => {
+      if (isStandaloneItalic(children)) {
+        return (
+          <p className="mt-1 mb-3.5 font-mono text-[0.875rem] font-normal tabular-nums text-fg-subtle print:mb-1.5 print:text-[8.5pt] [&_em]:not-italic">
+            {children}
+          </p>
+        );
+      }
       return (
-        <p className="mt-1 mb-3.5 font-mono text-[12.5px] font-normal tabular-nums text-fg-subtle print:mb-1.5 print:text-[8.5pt] [&_em]:not-italic">
+        <p
+          className={`${fullWidth ? 'max-w-none' : 'max-w-[70ch]'} text-[1rem] leading-[1.65] text-fg-muted print:max-w-none print:text-[9.5pt] print:leading-[1.5]`}
+        >
           {children}
         </p>
       );
-    }
-    return (
-      <p className="max-w-[70ch] text-[15px] leading-[1.7] text-fg-muted print:max-w-none print:text-[9.5pt] print:leading-[1.5]">
-        {children}
-      </p>
-    );
-  },
+    },
   ul: ({ children, node }) => {
     const isNested = Boolean(
       node &&
@@ -56,12 +60,12 @@ const markdownComponents: Components = {
     );
   },
   ol: ({ children }) => (
-    <ol className="mt-2.5 ml-5 space-y-2 list-decimal marker:font-mono marker:text-[12.5px] marker:text-fg-subtle print:mt-1.5 print:space-y-1">
+    <ol className="mt-2.5 ml-5 space-y-2 list-decimal marker:font-mono marker:text-[0.875rem] marker:text-fg-subtle print:mt-1.5 print:space-y-1">
       {children}
     </ol>
   ),
   li: ({ children }) => (
-    <li className="pl-1.5 text-[14.75px] leading-[1.65] text-fg-muted print:text-[9.5pt] print:leading-[1.48] [&>ul]:mt-2">
+    <li className="pl-1.5 text-[0.96875rem] leading-[1.65] text-fg-muted print:text-[9.5pt] print:leading-[1.48] [&>ul]:mt-2">
       {children}
     </li>
   ),
@@ -84,17 +88,29 @@ const markdownComponents: Components = {
       </a>
     );
   },
-  code: ({ children }) => (
-    <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[13px] text-fg">
-      {children}
-    </code>
-  ),
-};
+    code: ({ children }) => (
+      <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9rem] text-fg">
+        {children}
+      </code>
+    ),
+  };
+}
 
-export function ResumeMarkdown({ markdown }: ResumeMarkdownProps) {
+const defaultMarkdownComponents = buildMarkdownComponents(false);
+const fullWidthMarkdownComponents = buildMarkdownComponents(true);
+
+export function ResumeMarkdown({
+  markdown,
+  fullWidth = false,
+}: ResumeMarkdownProps) {
   return (
     <div className="resume-markdown">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={
+          fullWidth ? fullWidthMarkdownComponents : defaultMarkdownComponents
+        }
+      >
         {markdown}
       </ReactMarkdown>
     </div>

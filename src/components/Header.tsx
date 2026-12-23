@@ -25,14 +25,14 @@ export function Header({ sections, activeSectionId }: HeaderProps) {
                 key={section.id}
                 href={`#${section.id}`}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative whitespace-nowrap shrink-0 py-1 text-[13px] font-medium transition-colors ${
+                className={`relative flex h-full items-center whitespace-nowrap shrink-0 text-[0.9375rem] font-medium transition-colors ${
                   isActive ? 'text-fg' : 'text-fg-subtle hover:text-fg'
                 }`}
               >
                 {section.navLabel}
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 -bottom-[17px] h-[2px] bg-accent transition-opacity ${
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-accent transition-opacity ${
                     isActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
@@ -56,7 +56,7 @@ export function Header({ sections, activeSectionId }: HeaderProps) {
                   key={section.id}
                   href={`#${section.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`whitespace-nowrap shrink-0 text-[12.5px] font-medium transition-colors ${
+                  className={`whitespace-nowrap shrink-0 text-[0.875rem] font-medium transition-colors ${
                     isActive
                       ? 'text-accent'
                       : 'text-fg-subtle hover:text-fg'

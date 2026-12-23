@@ -39,10 +39,10 @@ function ContactRowItem({
           href={contact.href}
           target={contact.external ? '_blank' : undefined}
           rel={contact.external ? 'noopener noreferrer' : undefined}
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-fg-muted transition-colors hover:text-accent print:text-[8.75pt]"
+          className="inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-fg-muted transition-colors hover:text-accent print:text-[8.75pt]"
         >
           <Icon
-            className="no-print h-3.5 w-3.5 shrink-0 text-accent/85"
+            className="no-print h-4 w-4 shrink-0 text-accent/85"
             aria-hidden="true"
           />
           <span className="truncate print:hidden">{compactText}</span>
@@ -51,9 +51,9 @@ function ContactRowItem({
           </span>
         </a>
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-fg-muted">
+        <span className="inline-flex items-center gap-1.5 text-[0.9375rem] text-fg-muted">
           <Icon
-            className="no-print h-3.5 w-3.5 shrink-0 text-accent/85"
+            className="no-print h-4 w-4 shrink-0 text-accent/85"
             aria-hidden="true"
           />
           <span>{contact.value}</span>
@@ -165,10 +165,10 @@ export function HeroHeader({
           </div>
         </div>
 
-        {/* Summary directly beneath with comfortable measure */}
+        {/* Summary spanning full container width to align with sections below */}
         {summaryMarkdown && (
-          <div className="mt-6 max-w-[760px] text-[15px] leading-[1.7] text-fg-muted print:mt-3 print:max-w-none print:text-[9.5pt]">
-            <ResumeMarkdown markdown={summaryMarkdown} />
+          <div className="mt-6 text-[1rem] leading-[1.65] text-fg-muted print:mt-3 print:text-[9.5pt]">
+            <ResumeMarkdown markdown={summaryMarkdown} fullWidth />
           </div>
         )}
 
