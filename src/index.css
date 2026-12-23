@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-band-alt: var(--band-alt);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+}
+
+:root {
+  color-scheme: dark;
+  /* Dark Body: Deep Abyssal Slate */
+  --bg: #050c10;
+  --surface: #0a161b;
+  --surface-muted: #102129;
+  --band-alt: rgba(69, 230, 220, 0.024);
+  --fg: #eef5f7;
+  --fg-muted: #b6c8ce;
+  --fg-subtle: #829fa9;
+  --border: #173038;
+  --border-strong: #254b57;
+  --accent: #45e6dc;
+  --accent-hover: #72f0e8;
+  --accent-fg: #031518;
+  --danger: #fca5a5;
+  --danger-bg: #2a1416;
+  --canvas-dot: rgba(69, 230, 220, 0.055);
+  --hero-grid: rgba(69, 230, 220, 0.11);
+}
+
+/* Deeper Obsidian-Teal contrast band for Header, Hero, and Footer */
+.tone-hero {
+  --bg: #03080b;
+  --surface: #08141a;
+  --surface-muted: #0e2028;
+  --border: #16313a;
+  --border-strong: #25505e;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+    background-size: 26px 26px;
+    color: var(--fg);
+    letter-spacing: 0.005em;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Architectural cyan drafting grid + soft top-right atmospheric glow in hero */
+.hero-backdrop {
+  background-image:
+    radial-gradient(
+      ellipse 52% 85% at 88% 22%,
+      rgba(69, 230, 220, 0.14),
+      transparent 70%
+    ),
+    linear-gradient(to right, var(--hero-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), transparent 98%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.92),
+    transparent 98%
+  );
+}
+
+/* Smooth panel entrance without transform to avoid mobile fixed-position glitches */
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-panel-enter {
+  animation: panel-enter 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide scrollbars cleanly inside horizontal mobile nav strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle dark scrollbar for chat messages */
+.dark-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.dark-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.dark-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Crisp print-to-PDF layout forcing light ink on white paper */
+@media print {
+  @page {
+    margin: 14mm 15mm;
+    size: A4;
+  }
+
+  :root,
+  .tone-hero {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-muted: #f8fafc !important;
+    --band-alt: transparent !important;
+    --fg: #0f172a !important;
+    --fg-muted: #334155 !important;
+    --fg-subtle: #475569 !important;
+    --border: #cbd5e1 !important;
+    --border-strong: #94a3b8 !important;
+    --accent: #0f172a !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 10pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .hero-backdrop {
+    background-image: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  section {
+    padding-top: 0.9rem !important;
+    padding-bottom: 0.9rem !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  li,
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+}
