@@ -118,11 +118,11 @@ export function HeroHeader({
         className="hero-backdrop pointer-events-none absolute inset-0"
       />
 
-      <div className="relative mx-auto max-w-[1080px] px-5 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 print:max-w-none print:px-0 print:pb-4 print:pt-0">
+      <div className="relative mx-auto max-w-[1080px] px-4 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 print:max-w-none print:px-0 print:pb-4 print:pt-0">
         {/* Anchored portrait + name/title header lockup */}
-        <div className="flex items-center gap-5 sm:gap-7 print:gap-5">
+        <div className="flex items-center gap-3 sm:gap-7 print:gap-5">
           <div
-            className={`relative h-[85px] w-[85px] shrink-0 overflow-hidden rounded-2xl bg-surface sm:h-36 sm:w-36 print:h-16 print:w-16 ${
+            className={`relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-surface sm:h-36 sm:w-36 print:h-16 print:w-16 ${
               showPhoto
                 ? 'ring-2 ring-accent/45 ring-offset-4 ring-offset-bg print:ring-0 print:ring-offset-0'
                 : 'border border-dashed border-accent/45 ring-1 ring-border/70 ring-offset-4 ring-offset-bg print:hidden'
@@ -153,12 +153,12 @@ export function HeroHeader({
           </div>
 
           <div className="min-w-0">
-            <h1 className="text-balance text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-fg print:text-[20pt]">
+            <h1 className="text-balance text-[clamp(1.2rem,5.2vw,1.5rem)] sm:text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.035em] sm:tracking-[-0.03em] text-fg print:text-[20pt]">
               {header.name}
             </h1>
 
             {header.title && (
-              <p className="mt-2 text-[clamp(1.05rem,1.9vw,1.35rem)] font-semibold leading-snug tracking-[-0.01em] text-accent sm:mt-2.5 print:mt-1 print:text-[11pt] print:text-fg-muted">
+              <p className="mt-1.5 text-[clamp(0.92rem,3.6vw,1.05rem)] sm:mt-2.5 sm:text-[clamp(1.05rem,1.9vw,1.35rem)] font-semibold leading-snug tracking-[-0.01em] text-accent print:mt-1 print:text-[11pt] print:text-fg-muted">
                 {header.title}
               </p>
             )}
