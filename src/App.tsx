@@ -29,6 +29,7 @@ export default function App() {
   const [activeSectionId, setActiveSectionId] = useState<string>(
     cv.sections[0]?.id ?? ''
   );
+  const [showHeaderBrand, setShowHeaderBrand] = useState(false);
 
   const summarySection = useMemo(
     () => cv.sections.find((section) => section.id === 'summary'),
@@ -44,6 +45,11 @@ export default function App() {
     if (cv.sections.length === 0) return;
 
     const handleScroll = () => {
+      const heroNameEl = document.getElementById('hero-name');
+      if (heroNameEl) {
+        setShowHeaderBrand(heroNameEl.getBoundingClientRect().bottom < 64);
+      }
+
       const offset = 136;
       let current = cv.sections[0].id;
       for (const section of cv.sections) {
@@ -74,6 +80,7 @@ export default function App() {
       <Header
         sections={cv.sections}
         activeSectionId={activeSectionId}
+        showBrand={showHeaderBrand}
       />
 
       <main id="main-content" className="print:pb-0">

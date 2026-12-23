@@ -4,21 +4,26 @@ import type { ParsedCvSection } from '../utils/cvParser';
 interface HeaderProps {
   sections: ParsedCvSection[];
   activeSectionId: string;
+  showBrand: boolean;
 }
 
 const SHORT_LABEL_MAP: Record<string, string> = {
   Certifications: 'Certs',
 };
 
-export function Header({ sections, activeSectionId }: HeaderProps) {
+export function Header({ sections, activeSectionId, showBrand }: HeaderProps) {
   return (
     <header className="no-print tone-hero sticky top-0 z-30 border-b border-border bg-bg/92 backdrop-blur-md">
       {/* Single clean row on desktop with centered section nav */}
       <div className="mx-auto flex h-13 max-w-[1080px] items-center justify-between px-4 sm:h-14 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
-        {/* Wordmark */}
+        {/* Wordmark — always visible on mobile; fades in on desktop after hero name scrolls away */}
         <a
           href="#summary"
-          className="justify-self-start whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-tight text-fg transition-colors hover:text-accent"
+          className={`justify-self-start whitespace-nowrap shrink-0 text-[15px] font-semibold tracking-tight text-fg transition-opacity duration-200 hover:text-accent ${
+            showBrand
+              ? 'opacity-100'
+              : 'opacity-100 md:pointer-events-none md:opacity-0'
+          }`}
         >
           {siteCopy.brandName}
         </a>
