@@ -153,10 +153,7 @@ export function HeroHeader({
           </div>
 
           <div className="min-w-0">
-            <h1
-              id="hero-name"
-              className="text-balance text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-fg print:text-[20pt]"
-            >
+            <h1 className="text-balance text-[clamp(1.6rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-fg print:text-[20pt]">
               {header.name}
             </h1>
 
