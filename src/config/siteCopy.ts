@@ -5,7 +5,7 @@
 export const siteCopy = {
   brandName: 'Nicholas Howe',
   // To add your photo: save it as `public/photo.jpg` and set this to `'./photo.jpg'`.
-  profilePhotoUrl: './assets/aistudio/Nicholas2_large_593f837f.jpg',
+  profilePhotoUrl: './photo.jpg',
   profilePhotoAlt: 'Portrait of Nicholas Timothy Howe Wen Ann',
   profileInitials: 'NH',
   footer: {

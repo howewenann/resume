@@ -12,7 +12,7 @@ const SHORT_LABEL_MAP: Record<string, string> = {
 export function Header({ sections, activeSectionId }: HeaderProps) {
   return (
     <header className="no-print tone-hero sticky top-0 z-30 border-b border-border bg-bg/92 backdrop-blur-md">
-      <div className="mx-auto max-w-[1080px] px-4 sm:px-8">
+      <div className="mx-auto max-w-[1080px] px-3 sm:px-8">
         {/* Desktop: single clean centered row */}
         <nav
           aria-label="CV sections"
@@ -41,11 +41,11 @@ export function Header({ sections, activeSectionId }: HeaderProps) {
           })}
         </nav>
 
-        {/* Mobile: single compact wrapping centered row — zero horizontal clipping */}
+        {/* Mobile: single compact centered row */}
         {sections.length > 0 && (
           <nav
             aria-label="CV sections mobile"
-            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-3 md:hidden"
+            className="flex flex-nowrap items-center justify-center gap-x-3 py-3 sm:gap-x-5 md:hidden"
           >
             {sections.map((section) => {
               const isActive = activeSectionId === section.id;
@@ -56,7 +56,7 @@ export function Header({ sections, activeSectionId }: HeaderProps) {
                   key={section.id}
                   href={`#${section.id}`}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`whitespace-nowrap shrink-0 text-[0.875rem] font-medium transition-colors ${
+                  className={`whitespace-nowrap shrink-0 text-[0.78rem] font-medium transition-colors sm:text-[0.875rem] ${
                     isActive
                       ? 'text-accent'
                       : 'text-fg-subtle hover:text-fg'
