@@ -15,7 +15,7 @@ import {
   getOrCreateSessionId,
   isMockChatMode,
   resetSessionId,
-  sendChatMessage,
+  streamChatMessage,
 } from '../services/chatApi';
 
 interface ChatMessage {
@@ -53,13 +53,22 @@ export function MiriChat() {
   const [errorState, setErrorState] = useState<{
     message: string;
     failedPrompt: string;
+    partialAssistantId?: string;
   } | null>(null);
 
   const launcherRef = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestTokenRef = useRef(0);
   const hasConversation = messages.some((m) => m.role === 'user');
   const mockMode = isMockChatMode();
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,32 +102,112 @@ export function MiriChat() {
     launcherRef.current?.focus();
   };
 
+  const appendOrCreateAssistantMessage = (
+    messageId: string,
+    chunk: string,
+    timestamp: string
+  ) => {
+    setMessages((prev) => {
+      const idx = prev.findIndex((item) => item.id === messageId);
+      if (idx === -1) {
+        return [
+          ...prev,
+          {
+            id: messageId,
+            role: 'assistant',
+            content: chunk,
+            timestamp,
+          },
+        ];
+      }
+      const next = [...prev];
+      next[idx] = {
+        ...next[idx],
+        content: next[idx].content + chunk,
+      };
+      return next;
+    });
+  };
+
   const requestReply = async (promptText: string) => {
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const requestToken = ++requestTokenRef.current;
+    const assistantMessageId = `assistant-${Date.now()}-${requestToken}`;
+    const assistantTimestamp = formatTime();
+    let streamErrorMessage: string | null = null;
+
     setIsLoading(true);
     setErrorState(null);
+
     try {
-      const response = await sendChatMessage(promptText, sessionId);
-      setSessionId(response.session_id);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: response.reply,
-          timestamp: formatTime(),
+      await streamChatMessage(promptText, sessionId, {
+        signal: controller.signal,
+        onEvent: (event) => {
+          if (requestToken !== requestTokenRef.current) return;
+
+          if (event.type === 'text') {
+            appendOrCreateAssistantMessage(
+              assistantMessageId,
+              event.text,
+              assistantTimestamp
+            );
+            return;
+          }
+
+          if (event.type === 'guard_rejection') {
+            appendOrCreateAssistantMessage(
+              assistantMessageId,
+              event.text,
+              assistantTimestamp
+            );
+            return;
+          }
+
+          if (event.type === 'error') {
+            streamErrorMessage = event.message;
+            setErrorState({
+              message: `${siteCopy.miri.errorPrefix} ${event.message}`,
+              failedPrompt: promptText,
+              partialAssistantId: assistantMessageId,
+            });
+            setIsLoading(false);
+            return;
+          }
+
+          if (event.type === 'done') {
+            setIsLoading(false);
+          }
         },
-      ]);
-    } catch (error) {
-      const detail =
-        error instanceof Error && error.message
-          ? error.message
-          : 'Please try again in a moment.';
-      setErrorState({
-        message: `${siteCopy.miri.errorPrefix} ${detail}`,
-        failedPrompt: promptText,
       });
+    } catch (error) {
+      if (
+        controller.signal.aborted ||
+        requestToken !== requestTokenRef.current ||
+        (error instanceof DOMException && error.name === 'AbortError')
+      ) {
+        return;
+      }
+
+      if (!streamErrorMessage) {
+        const detail =
+          error instanceof Error && error.message
+            ? error.message
+            : 'Please try again in a moment.';
+        setErrorState({
+          message: `${siteCopy.miri.errorPrefix} ${detail}`,
+          failedPrompt: promptText,
+          partialAssistantId: assistantMessageId,
+        });
+      }
     } finally {
-      setIsLoading(false);
+      if (requestToken === requestTokenRef.current) {
+        setIsLoading(false);
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+        }
+      }
     }
   };
 
@@ -141,13 +230,21 @@ export function MiriChat() {
 
   const handleRetry = async () => {
     if (!errorState || isLoading) return;
+    if (errorState.partialAssistantId) {
+      const idToRemove = errorState.partialAssistantId;
+      setMessages((prev) => prev.filter((item) => item.id !== idToRemove));
+    }
     await requestReply(errorState.failedPrompt);
   };
 
   const handleReset = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    requestTokenRef.current += 1;
     setMessages(createInitialMessages());
     setSessionId(resetSessionId());
     setErrorState(null);
+    setIsLoading(false);
     setInput('');
     inputRef.current?.focus();
   };

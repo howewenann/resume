@@ -3,9 +3,15 @@ export interface ChatApiRequest {
   session_id: string;
 }
 
-export interface ChatApiResponse {
-  reply: string;
-  session_id: string;
+export type ChatStreamEvent =
+  | { type: 'text'; text: string }
+  | { type: 'guard_rejection'; text: string }
+  | { type: 'error'; message: string }
+  | { type: 'done' };
+
+export interface StreamChatOptions {
+  signal?: AbortSignal;
+  onEvent: (event: ChatStreamEvent) => void;
 }
 
 const SESSION_STORAGE_KEY = 'miri-session-id';
@@ -13,36 +19,153 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '')
   .trim()
   .replace(/\/+$/, '');
 
+const MAX_ERROR_BODY_LENGTH = 300;
+const FALLBACK_REJECTION_TEXT =
+  'I can only answer questions about Nicholas’s documented experience, skills, education, and certifications.';
+const FALLBACK_STREAM_ERROR_TEXT = 'Something went wrong while generating a response.';
+
+function isValidApiBaseUrl(url: string): boolean {
+  if (!url) return false;
+  if (url.startsWith('/')) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function isMockChatMode(): boolean {
   return API_BASE_URL.length === 0;
+}
+
+function generateSessionId(): string {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `visitor-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function getOrCreateSessionId(): string {
   try {
     const existing = sessionStorage.getItem(SESSION_STORAGE_KEY);
     if (existing) return existing;
-    const generated =
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `visitor-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const generated = generateSessionId();
     sessionStorage.setItem(SESSION_STORAGE_KEY, generated);
     return generated;
   } catch {
-    return `visitor-${Date.now()}`;
+    return generateSessionId();
   }
 }
 
 export function resetSessionId(): string {
-  const fresh =
-    typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `visitor-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const fresh = generateSessionId();
   try {
     sessionStorage.setItem(SESSION_STORAGE_KEY, fresh);
   } catch {
     // Ignore storage access errors.
   }
   return fresh;
+}
+
+function extractMessageField(
+  data: Record<string, unknown>,
+  keys: string[]
+): string | null {
+  for (const key of keys) {
+    const value = data[key];
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+  }
+  return null;
+}
+
+async function readHttpErrorMessage(response: Response): Promise<string> {
+  const fallback = `Request failed with status ${response.status}.`;
+  try {
+    const contentType = response.headers.get('content-type') ?? '';
+    const raw = (await response.text()).slice(0, MAX_ERROR_BODY_LENGTH).trim();
+    if (!raw) return fallback;
+
+    if (contentType.includes('application/json')) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const extracted = extractMessageField(parsed as Record<string, unknown>, [
+          'detail',
+          'message',
+          'error',
+        ]);
+        if (extracted) return extracted;
+      }
+      return fallback;
+    }
+
+    return raw;
+  } catch {
+    return fallback;
+  }
+}
+
+function parseSseDataBlock(block: string): string | null {
+  const dataLines: string[] = [];
+  const lines = block.split('\n');
+
+  for (const line of lines) {
+    // Ignore SSE comments/keep-alives and non-data fields.
+    if (!line || line.startsWith(':') || !line.startsWith('data:')) {
+      continue;
+    }
+    // Per the SSE spec, remove only a single optional space after "data:".
+    const afterColon = line.startsWith('data: ') ? line.slice(6) : line.slice(5);
+    dataLines.push(afterColon);
+  }
+
+  if (dataLines.length === 0) return null;
+  return dataLines.join('\n');
+}
+
+function parseChatStreamEvent(rawData: string): ChatStreamEvent {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawData);
+  } catch {
+    throw new Error('Received malformed data from chat server.');
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Unexpected event format from chat server.');
+  }
+
+  const record = parsed as Record<string, unknown>;
+  const eventType = record.type;
+
+  if (eventType === 'text') {
+    if (typeof record.text !== 'string') {
+      throw new Error('Malformed text event from chat server.');
+    }
+    // Preserve exact whitespace (leading/trailing spaces, tabs, newlines).
+    return { type: 'text', text: record.text };
+  }
+
+  if (eventType === 'guard_rejection') {
+    const text =
+      extractMessageField(record, ['text', 'message', 'detail', 'reason']) ??
+      FALLBACK_REJECTION_TEXT;
+    return { type: 'guard_rejection', text };
+  }
+
+  if (eventType === 'error') {
+    const message =
+      extractMessageField(record, ['message', 'error', 'detail', 'text']) ??
+      FALLBACK_STREAM_ERROR_TEXT;
+    return { type: 'error', message };
+  }
+
+  if (eventType === 'done') {
+    return { type: 'done' };
+  }
+
+  throw new Error('Unsupported event received from chat server.');
 }
 
 function buildMockReply(question: string): string {
@@ -178,7 +301,12 @@ function buildMockReply(question: string): string {
     ].join('\n');
   }
 
-  if (q.includes('cert') || q.includes('course') || q.includes('azure') || q.includes('scrum')) {
+  if (
+    q.includes('cert') ||
+    q.includes('course') ||
+    q.includes('azure') ||
+    q.includes('scrum')
+  ) {
     return [
       'Documented certifications and courses include:',
       '- Microsoft Certified: Azure Fundamentals (*Dec 2026*)',
@@ -189,69 +317,195 @@ function buildMockReply(question: string): string {
     ].join('\n');
   }
 
-  if (q.includes('contact') || q.includes('email') || q.includes('linkedin') || q.includes('github') || q.includes('phone')) {
+  if (
+    q.includes('contact') ||
+    q.includes('email') ||
+    q.includes('linkedin') ||
+    q.includes('github') ||
+    q.includes('phone')
+  ) {
     return 'Nicholas’s public contact details are listed at the top of the CV: email (`wenann.howe@gmail.com`), phone (`+65 83831078`), LinkedIn (`www.linkedin.com/in/wenannhowe`), GitHub (`github.com/howewenann`), and Medium (`medium.com/@wenann.howe`).';
   }
 
   return 'I can only answer questions about Nicholas’s documented experience, technical skills, education, and certifications from his CV. Try asking about his **GenAI and RAG work**, **KYC / AML automation at UOB**, **credit risk and fraud models**, or his **core ML and engineering stack**.';
 }
 
-async function sendMockMessage(payload: ChatApiRequest): Promise<ChatApiResponse> {
-  await new Promise((resolve) => setTimeout(resolve, 650));
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('The operation was aborted.', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('The operation was aborted.', 'AbortError'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+async function streamMockMessage(
+  payload: ChatApiRequest,
+  { signal, onEvent }: StreamChatOptions
+): Promise<void> {
+  await wait(350, signal);
 
   if (payload.message.trim().toLowerCase() === '[test error]') {
-    throw new Error('Simulated connection failure.');
+    onEvent({ type: 'error', message: 'Simulated connection failure.' });
+    return;
   }
 
-  return {
-    reply: buildMockReply(payload.message),
-    session_id: payload.session_id,
-  };
+  const reply = buildMockReply(payload.message);
+  // Split while preserving all whitespace tokens verbatim.
+  const chunks = reply.match(/\S+\s*|\s+/g) ?? [reply];
+
+  for (let i = 0; i < chunks.length; i += 3) {
+    const chunk = chunks.slice(i, i + 3).join('');
+    onEvent({ type: 'text', text: chunk });
+    await wait(28, signal);
+  }
+
+  onEvent({ type: 'done' });
 }
 
 /**
- * Decoupled chat API adapter.
+ * Streams a chat response from the MIRI FastAPI backend using POST + fetch().
  *
- * Provisional backend contract:
+ * Backend contract:
  *   POST {VITE_API_BASE_URL}/api/chat
  *   Request:  { message: string, session_id: string }
- *   Response: { reply: string, session_id: string }
+ *   Response: text/event-stream containing JSON `data:` payloads with
+ *             type: "text" | "guard_rejection" | "error" | "done"
  *
- * When `VITE_API_BASE_URL` is unset, falls back cleanly to a local CV-grounded mock adapter.
+ * When `VITE_API_BASE_URL` is unset, falls back to the local CV-grounded mock stream.
  */
-export async function sendChatMessage(
+export async function streamChatMessage(
   message: string,
-  sessionId: string
-): Promise<ChatApiResponse> {
+  sessionId: string,
+  options: StreamChatOptions
+): Promise<void> {
   const payload: ChatApiRequest = {
     message: message.trim(),
     session_id: sessionId,
   };
 
   if (isMockChatMode()) {
-    return sendMockMessage(payload);
+    await streamMockMessage(payload, options);
+    return;
+  }
+
+  if (!isValidApiBaseUrl(API_BASE_URL)) {
+    throw new Error('Chat backend URL is misconfigured.');
   }
 
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
     },
     body: JSON.stringify(payload),
+    signal: options.signal,
   });
 
   if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}.`);
+    const detail = await readHttpErrorMessage(response);
+    throw new Error(detail);
   }
 
-  const data = (await response.json()) as Partial<ChatApiResponse>;
-  if (typeof data.reply !== 'string') {
-    throw new Error('Unexpected response format from chat server.');
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('text/event-stream')) {
+    throw new Error('Unexpected response type from chat server.');
   }
 
-  return {
-    reply: data.reply,
-    session_id:
-      typeof data.session_id === 'string' ? data.session_id : sessionId,
+  if (!response.body) {
+    throw new Error('Chat server returned an empty stream.');
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let buffer = '';
+  let receivedTerminalEvent = false;
+  let shouldCancelStream = false;
+
+  const processCompleteBlocks = (): boolean => {
+    // Hold back a single trailing '\r' in case '\r\n' is split across chunks.
+    const endsWithBareCr = buffer.endsWith('\r');
+    const working = endsWithBareCr ? buffer.slice(0, -1) : buffer;
+    const normalized = working.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+    const blocks = normalized.split('\n\n');
+    const remainder = blocks.pop() ?? '';
+    buffer = endsWithBareCr ? `${remainder}\r` : remainder;
+
+    for (const block of blocks) {
+      const rawData = parseSseDataBlock(block);
+      if (rawData === null) continue;
+
+      const event = parseChatStreamEvent(rawData);
+      options.onEvent(event);
+
+      if (event.type === 'done' || event.type === 'error') {
+        receivedTerminalEvent = true;
+        shouldCancelStream = true;
+        return true;
+      }
+
+      if (event.type === 'guard_rejection') {
+        receivedTerminalEvent = true;
+      }
+    }
+
+    return false;
   };
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+
+      if (done) {
+        buffer += decoder.decode();
+        const finished = processCompleteBlocks();
+
+        if (!finished) {
+          // Process a final event block even if the stream ended without a trailing blank line.
+          const trailing = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+          const rawData = parseSseDataBlock(trailing);
+          if (rawData !== null) {
+            const event = parseChatStreamEvent(rawData);
+            options.onEvent(event);
+            if (
+              event.type === 'done' ||
+              event.type === 'error' ||
+              event.type === 'guard_rejection'
+            ) {
+              receivedTerminalEvent = true;
+            }
+          }
+        }
+        break;
+      }
+
+      if (value) {
+        buffer += decoder.decode(value, { stream: true });
+        if (processCompleteBlocks()) {
+          break;
+        }
+      }
+    }
+
+    if (shouldCancelStream) {
+      await reader.cancel().catch(() => {});
+    }
+
+    if (!receivedTerminalEvent) {
+      throw new Error('The response stream ended unexpectedly.');
+    }
+  } finally {
+    reader.releaseLock();
+  }
 }
