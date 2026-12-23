@@ -34,7 +34,7 @@ function buildMarkdownComponents(fullWidth: boolean): Components {
       }
       return (
         <p
-          className={`${fullWidth ? 'max-w-none' : 'max-w-[70ch]'} text-[1rem] leading-[1.65] text-fg-muted print:max-w-none print:text-[9.5pt] print:leading-[1.5]`}
+          className={`${fullWidth ? 'max-w-none' : 'max-w-[70ch]'} text-[0.95rem] leading-[1.6] text-fg-muted sm:text-[1rem] sm:leading-[1.65] print:max-w-none print:text-[9.5pt] print:leading-[1.5]`}
         >
           {children}
         </p>

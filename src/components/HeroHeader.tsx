@@ -39,10 +39,10 @@ function ContactRowItem({
           href={contact.href}
           target={contact.external ? '_blank' : undefined}
           rel={contact.external ? 'noopener noreferrer' : undefined}
-          className="inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-fg-muted transition-colors hover:text-accent print:text-[8.75pt]"
+          className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-fg-muted transition-colors hover:text-accent sm:text-[0.9375rem] print:text-[8.75pt]"
         >
           <Icon
-            className="no-print h-4 w-4 shrink-0 text-accent/85"
+            className="no-print h-3.5 w-3.5 shrink-0 text-accent/85 sm:h-4 sm:w-4"
             aria-hidden="true"
           />
           <span className="truncate print:hidden">{compactText}</span>
@@ -51,9 +51,9 @@ function ContactRowItem({
           </span>
         </a>
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-[0.9375rem] text-fg-muted">
+        <span className="inline-flex items-center gap-1.5 text-[0.875rem] text-fg-muted sm:text-[0.9375rem]">
           <Icon
-            className="no-print h-4 w-4 shrink-0 text-accent/85"
+            className="no-print h-3.5 w-3.5 shrink-0 text-accent/85 sm:h-4 sm:w-4"
             aria-hidden="true"
           />
           <span>{contact.value}</span>
@@ -118,11 +118,11 @@ export function HeroHeader({
         className="hero-backdrop pointer-events-none absolute inset-0"
       />
 
-      <div className="relative mx-auto max-w-[1080px] px-4 pb-9 pt-8 sm:px-8 sm:pb-12 sm:pt-12 print:max-w-none print:px-0 print:pb-4 print:pt-0">
+      <div className="relative mx-auto max-w-[1080px] px-4 pb-8 pt-6 sm:px-8 sm:pb-12 sm:pt-12 print:max-w-none print:px-0 print:pb-4 print:pt-0">
         {/* Anchored portrait + name/title header lockup */}
-        <div className="flex items-center gap-3 sm:gap-7 print:gap-5">
+        <div className="flex items-center gap-[clamp(12px,4vw,20px)] sm:gap-7 print:gap-5">
           <div
-            className={`relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-surface sm:h-36 sm:w-36 print:h-16 print:w-16 ${
+            className={`relative h-[clamp(80px,25.5vw,112px)] w-[clamp(80px,25.5vw,112px)] shrink-0 overflow-hidden rounded-2xl bg-surface sm:h-36 sm:w-36 print:h-16 print:w-16 ${
               showPhoto
                 ? 'ring-2 ring-accent/45 ring-offset-4 ring-offset-bg print:ring-0 print:ring-offset-0'
                 : 'border border-dashed border-accent/45 ring-1 ring-border/70 ring-offset-4 ring-offset-bg print:hidden'
@@ -153,12 +153,12 @@ export function HeroHeader({
           </div>
 
           <div className="min-w-0">
-            <h1 className="text-balance text-[clamp(1.2rem,5.2vw,1.5rem)] sm:text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.035em] sm:tracking-[-0.03em] text-fg print:text-[20pt]">
+            <h1 className="text-balance text-[clamp(1.3rem,6.6vw,1.8rem)] sm:text-[clamp(1.75rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.035em] sm:tracking-[-0.03em] text-fg print:text-[20pt]">
               {header.name}
             </h1>
 
             {header.title && (
-              <p className="mt-1.5 text-[clamp(0.92rem,3.6vw,1.05rem)] sm:mt-2.5 sm:text-[clamp(1.05rem,1.9vw,1.35rem)] font-semibold leading-snug tracking-[-0.01em] text-accent print:mt-1 print:text-[11pt] print:text-fg-muted">
+              <p className="mt-1.5 text-[clamp(0.95rem,4.1vw,1.15rem)] sm:mt-2.5 sm:text-[clamp(1.05rem,1.9vw,1.35rem)] font-semibold leading-snug tracking-[-0.01em] text-accent print:mt-1 print:text-[11pt] print:text-fg-muted">
                 {header.title}
               </p>
             )}
@@ -167,14 +167,14 @@ export function HeroHeader({
 
         {/* Summary spanning full container width to align with sections below */}
         {summaryMarkdown && (
-          <div className="mt-6 text-[1rem] leading-[1.65] text-fg-muted print:mt-3 print:text-[9.5pt]">
+          <div className="mt-5 text-[0.95rem] leading-[1.6] text-fg-muted sm:mt-6 sm:text-[1rem] sm:leading-[1.65] print:mt-3 print:text-[9.5pt]">
             <ResumeMarkdown markdown={summaryMarkdown} fullWidth />
           </div>
         )}
 
         {/* Compact single-strip contact bar */}
         {header.contacts.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/80 pt-4 print:mt-3 print:gap-x-4 print:gap-y-1 print:border-t-0 print:pt-0">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/80 pt-3.5 sm:mt-6 sm:gap-x-5 sm:pt-4 print:mt-3 print:gap-x-4 print:gap-y-1 print:border-t-0 print:pt-0">
             {header.contacts.map((contact) => (
               <ContactRowItem
                 key={contact.label}

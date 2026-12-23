@@ -119,7 +119,7 @@ export default function App() {
                       key={section.id}
                       id={section.id}
                       aria-labelledby={`${section.id}-heading`}
-                      className="scroll-mt-24 bg-band-alt py-10 sm:py-14 print:bg-transparent print:py-4"
+                      className="scroll-mt-24 py-10 sm:py-14 print:bg-transparent print:py-4"
                     >
                       <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                         {roles ? (
@@ -177,7 +177,7 @@ export default function App() {
                       key={section.id}
                       id={section.id}
                       aria-labelledby={`${section.id}-heading`}
-                      className="scroll-mt-24 bg-band-alt py-10 sm:py-14 print:bg-transparent print:py-4"
+                      className="scroll-mt-24 py-10 sm:py-14 print:bg-transparent print:py-4"
                     >
                       <div className="mx-auto max-w-[1080px] px-5 sm:px-8 print:max-w-none print:px-0">
                         <h2
