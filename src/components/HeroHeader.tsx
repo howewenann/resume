@@ -122,7 +122,7 @@ export function HeroHeader({
         {/* Anchored portrait + name/title header lockup */}
         <div className="flex items-center gap-5 sm:gap-7 print:gap-5">
           <div
-            className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-surface sm:h-28 sm:w-28 print:h-16 print:w-16 ${
+            className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-surface sm:h-28 sm:w-28 print:h-16 print:w-16 ${
               showPhoto
                 ? 'ring-2 ring-accent/45 ring-offset-4 ring-offset-bg print:ring-0 print:ring-offset-0'
                 : 'border border-dashed border-accent/45 ring-1 ring-border/70 ring-offset-4 ring-offset-bg print:hidden'
@@ -134,7 +134,7 @@ export function HeroHeader({
                 alt={siteCopy.profilePhotoAlt}
                 referrerPolicy="no-referrer"
                 onError={() => setPhotoFailed(true)}
-                className="h-full w-full object-cover object-top"
+                className="h-full w-full object-cover object-[50%_18%]"
               />
             ) : (
               <div
