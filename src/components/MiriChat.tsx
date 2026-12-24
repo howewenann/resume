@@ -50,6 +50,7 @@ export function MiriChat() {
   const [sessionId, setSessionId] = useState<string>(getOrCreateSessionId);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isAwaitingStream, setIsAwaitingStream] = useState(false);
   const [errorState, setErrorState] = useState<{
     message: string;
     failedPrompt: string;
@@ -139,6 +140,7 @@ export function MiriChat() {
     let streamErrorMessage: string | null = null;
 
     setIsLoading(true);
+    setIsAwaitingStream(true);
     setErrorState(null);
 
     try {
@@ -148,6 +150,9 @@ export function MiriChat() {
           if (requestToken !== requestTokenRef.current) return;
 
           if (event.type === 'text') {
+            if (event.text.length > 0) {
+              setIsAwaitingStream(false);
+            }
             appendOrCreateAssistantMessage(
               assistantMessageId,
               event.text,
@@ -157,6 +162,7 @@ export function MiriChat() {
           }
 
           if (event.type === 'guard_rejection') {
+            setIsAwaitingStream(false);
             appendOrCreateAssistantMessage(
               assistantMessageId,
               event.text,
@@ -168,15 +174,17 @@ export function MiriChat() {
           if (event.type === 'error') {
             streamErrorMessage = event.message;
             setErrorState({
-              message: `${siteCopy.miri.errorPrefix} ${event.message}`,
+              message: event.message,
               failedPrompt: promptText,
               partialAssistantId: assistantMessageId,
             });
+            setIsAwaitingStream(false);
             setIsLoading(false);
             return;
           }
 
           if (event.type === 'done') {
+            setIsAwaitingStream(false);
             setIsLoading(false);
           }
         },
@@ -203,6 +211,7 @@ export function MiriChat() {
       }
     } finally {
       if (requestToken === requestTokenRef.current) {
+        setIsAwaitingStream(false);
         setIsLoading(false);
         if (abortControllerRef.current === controller) {
           abortControllerRef.current = null;
@@ -244,6 +253,7 @@ export function MiriChat() {
     setMessages(createInitialMessages());
     setSessionId(resetSessionId());
     setErrorState(null);
+    setIsAwaitingStream(false);
     setIsLoading(false);
     setInput('');
     inputRef.current?.focus();
@@ -435,7 +445,7 @@ export function MiriChat() {
               </div>
             )}
 
-            {isLoading && (
+            {isLoading && isAwaitingStream && (
               <div className="flex items-start">
                 <div className="rounded-lg border border-border bg-bg px-3.5 py-2.5 text-[13px] text-fg-subtle">
                   <span className="font-mono text-[12px]">

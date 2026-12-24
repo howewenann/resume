@@ -156,7 +156,7 @@ function parseChatStreamEvent(rawData: string): ChatStreamEvent {
 
   if (eventType === 'error') {
     const message =
-      extractMessageField(record, ['message', 'error', 'detail', 'text']) ??
+      extractMessageField(record, ['text', 'message', 'error', 'detail']) ??
       FALLBACK_STREAM_ERROR_TEXT;
     return { type: 'error', message };
   }
