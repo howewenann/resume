@@ -43,6 +43,14 @@ function createInitialMessages(): ChatMessage[] {
   ];
 }
 
+function resolveStatusMessage(rawStatus: string): string | null {
+  const messages = siteCopy.miri.statusMessages;
+  if (Object.prototype.hasOwnProperty.call(messages, rawStatus)) {
+    return messages[rawStatus as keyof typeof messages];
+  }
+  return null;
+}
+
 export function MiriChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -51,6 +59,7 @@ export function MiriChat() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isAwaitingStream, setIsAwaitingStream] = useState(false);
+  const [activityStatus, setActivityStatus] = useState<string | null>(null);
   const [errorState, setErrorState] = useState<{
     message: string;
     failedPrompt: string;
@@ -64,6 +73,10 @@ export function MiriChat() {
   const requestTokenRef = useRef(0);
   const hasConversation = messages.some((m) => m.role === 'user');
   const mockMode = isMockChatMode();
+  const activeStatusKey = activityStatus ?? 'default';
+  const activeStatusLabel =
+    (activityStatus ? resolveStatusMessage(activityStatus) : null) ??
+    siteCopy.miri.loadingText;
 
   useEffect(() => {
     return () => {
@@ -138,9 +151,11 @@ export function MiriChat() {
     const assistantMessageId = `assistant-${Date.now()}-${requestToken}`;
     const assistantTimestamp = formatTime();
     let streamErrorMessage: string | null = null;
+    let hasReceivedText = false;
 
     setIsLoading(true);
     setIsAwaitingStream(true);
+    setActivityStatus(null);
     setErrorState(null);
 
     try {
@@ -149,8 +164,21 @@ export function MiriChat() {
         onEvent: (event) => {
           if (requestToken !== requestTokenRef.current) return;
 
+          if (event.type === 'status') {
+            if (hasReceivedText) return;
+            const normalized = event.text.trim();
+            if (resolveStatusMessage(normalized) !== null) {
+              setActivityStatus((prev) =>
+                prev === normalized ? prev : normalized
+              );
+            }
+            return;
+          }
+
           if (event.type === 'text') {
             if (event.text.length > 0) {
+              hasReceivedText = true;
+              setActivityStatus(null);
               setIsAwaitingStream(false);
             }
             appendOrCreateAssistantMessage(
@@ -162,6 +190,7 @@ export function MiriChat() {
           }
 
           if (event.type === 'guard_rejection') {
+            setActivityStatus(null);
             setIsAwaitingStream(false);
             appendOrCreateAssistantMessage(
               assistantMessageId,
@@ -178,12 +207,14 @@ export function MiriChat() {
               failedPrompt: promptText,
               partialAssistantId: assistantMessageId,
             });
+            setActivityStatus(null);
             setIsAwaitingStream(false);
             setIsLoading(false);
             return;
           }
 
           if (event.type === 'done') {
+            setActivityStatus(null);
             setIsAwaitingStream(false);
             setIsLoading(false);
           }
@@ -211,6 +242,7 @@ export function MiriChat() {
       }
     } finally {
       if (requestToken === requestTokenRef.current) {
+        setActivityStatus(null);
         setIsAwaitingStream(false);
         setIsLoading(false);
         if (abortControllerRef.current === controller) {
@@ -253,6 +285,7 @@ export function MiriChat() {
     setMessages(createInitialMessages());
     setSessionId(resetSessionId());
     setErrorState(null);
+    setActivityStatus(null);
     setIsAwaitingStream(false);
     setIsLoading(false);
     setInput('');
@@ -447,10 +480,16 @@ export function MiriChat() {
 
             {isLoading && isAwaitingStream && (
               <div className="flex items-start">
-                <div className="rounded-lg border border-border bg-bg px-3.5 py-2.5 text-[13px] text-fg-subtle">
-                  <span className="font-mono text-[12px]">
-                    {siteCopy.miri.loadingText}
+                <div className="relative overflow-hidden rounded-lg border border-border bg-bg px-3.5 py-2.5 text-[13px] text-fg-subtle">
+                  <span
+                    key={activeStatusKey}
+                    className="miri-status-swap block font-mono text-[12px]"
+                  >
+                    <span className="miri-status-shimmer">
+                      {activeStatusLabel}
+                    </span>
                   </span>
+                  <span aria-hidden="true" className="miri-status-hairline" />
                 </div>
               </div>
             )}

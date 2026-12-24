@@ -116,6 +116,82 @@
   animation: panel-enter 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Calm cyan text-sweep shimmer and hairline scan for MIRI activity status */
+@keyframes miri-shimmer-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes miri-status-swap {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes miri-hairline-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(245%);
+  }
+}
+
+.miri-status-swap {
+  animation: miri-status-swap 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.miri-status-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--fg-subtle) 0%,
+    var(--fg-subtle) 36%,
+    var(--fg) 48%,
+    color-mix(in srgb, var(--accent) 72%, var(--fg)) 52%,
+    var(--fg-subtle) 64%,
+    var(--fg-subtle) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: miri-shimmer-sweep 2.2s ease-in-out infinite;
+}
+
+.miri-status-hairline {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5px;
+  overflow: hidden;
+}
+
+.miri-status-hairline::after {
+  content: "";
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent) 45%, transparent),
+    transparent
+  );
+  animation: miri-hairline-scan 2.2s ease-in-out infinite;
+}
+
 /* Hide scrollbars cleanly inside horizontal mobile nav strip */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -151,6 +227,15 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .miri-status-shimmer {
+    animation: none !important;
+    background: none !important;
+    color: var(--fg-subtle) !important;
+    -webkit-text-fill-color: var(--fg-subtle) !important;
+  }
+  .miri-status-hairline {
+    display: none !important;
   }
 }
 

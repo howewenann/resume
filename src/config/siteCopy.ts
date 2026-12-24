@@ -31,6 +31,11 @@ export const siteCopy = {
     closeLabel: 'Close chat',
     retryLabel: 'Retry',
     loadingText: 'MIRI is drafting a response…',
+    statusMessages: {
+      reasoning: 'MIRI is thinking...',
+      tool_call_start: 'MIRI is gathering information...',
+      text: 'MIRI is composing a response...',
+    },
     errorPrefix: 'Could not reach MIRI.',
     suggestedQuestions: [
       "Tell me about Nicholas's GenAI and RAG work",

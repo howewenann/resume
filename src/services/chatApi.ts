@@ -4,6 +4,7 @@ export interface ChatApiRequest {
 }
 
 export type ChatStreamEvent =
+  | { type: 'status'; text: string }
   | { type: 'text'; text: string }
   | { type: 'guard_rejection'; text: string }
   | { type: 'error'; message: string }
@@ -159,6 +160,11 @@ function parseChatStreamEvent(rawData: string): ChatStreamEvent {
       extractMessageField(record, ['text', 'message', 'error', 'detail']) ??
       FALLBACK_STREAM_ERROR_TEXT;
     return { type: 'error', message };
+  }
+
+  if (eventType === 'status') {
+    const text = typeof record.text === 'string' ? record.text : '';
+    return { type: 'status', text };
   }
 
   if (eventType === 'done') {
